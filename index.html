@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Завдання: допиши програму (з балами)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF8;
+    --grid:#D7E3ED;
+    --ink:#1F2A37;
+    --ink-soft:#5B6674;
+    --red:#C81D25;
+    --red-soft:#F4D9DA;
+    --green:#1E7A46;
+    --green-soft:#DCEEE1;
+    --amber:#B9770E;
+    --amber-soft:#FBEBD3;
+    --card:#FFFFFF;
+    --line:#E3E0D4;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/28px 100%,
+      var(--paper);
+    background-attachment:local;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  header{margin-bottom:22px;}
+  h1{
+    font-family:'Kalam',cursive;
+    font-size:28px;
+    color:var(--red);
+    margin:0;
+    transform:rotate(-1deg);
+  }
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:4px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:22px 24px;
+    margin-bottom:18px;
+  }
+  .card h2{font-size:17px;margin:0 0 12px;font-weight:600;}
+  label{font-size:13px;color:var(--ink-soft);display:block;margin-bottom:6px;}
+  input[type=text]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    background:#fff;
+  }
+  input[type=text]:focus{outline:2px solid var(--red-soft);border-color:var(--red);}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:10px 20px;
+    border-radius:8px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn:hover{background:#374151;}
+  .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line);}
+  .btn.secondary:hover{background:#f3f2ee;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .task-box{
+    background:var(--amber-soft);
+    border:1px dashed var(--amber);
+    border-radius:10px;
+    padding:14px 18px;
+    font-size:15px;
+    line-height:1.6;
+    margin-bottom:18px;
+  }
+  .task-box p{margin:0 0 8px;}
+  .task-box p:last-child{margin-bottom:0;}
+  .task-box ul{margin:0 0 8px;padding-left:22px;}
+  .task-box li{margin-bottom:2px;}
+
+  /* Редактор: номери рядків + код. Відступ рядка = --n * 4 символи. */
+  .editor{
+    background:#F0EEE6;
+    border-radius:8px;
+    padding:12px 16px;
+    margin:0 0 14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+  }
+  /* Шрифт JetBrains Mono зливає «>=», «**» тощо в один значок. Для коду
+     це плутає, тому лігатури вимкнено скрізь, де код видно чи вводиться. */
+  .editor, .shown, input.gap, code.mini{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0, "calt" 0;
+  }
+  .row{display:flex;align-items:center;gap:14px;min-height:46px;}
+  .row.given{min-height:36px;}
+  .ln{
+    flex:none;width:22px;text-align:right;
+    font-size:12px;color:var(--ink-soft);user-select:none;
+  }
+  .cell{flex:1;min-width:0;padding-left:calc(var(--n, 0) * 4ch);}
+  .shown{
+    display:block;white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--ink);
+  }
+  input.gap{
+    width:100%;
+    padding:7px 10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+    border:2px dashed var(--green);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+  }
+  input.gap:focus{outline:2px solid var(--green-soft);border-style:solid;}
+  input.gap.bad{border-color:var(--red);border-style:solid;background:var(--red-soft);}
+
+  .result-box{
+    border-radius:10px;padding:10px 14px;font-size:14px;margin-top:14px;
+    background:var(--amber-soft);border:1px dashed var(--amber);
+  }
+  .stamp{
+    font-family:'Kalam',cursive;
+    font-size:26px;
+    color:var(--red);
+    border:2px solid var(--red);
+    border-radius:8px;
+    padding:8px 18px;
+    display:inline-block;
+    transform:rotate(-3deg);
+    margin-top:10px;
+  }
+  .stamp.ok{color:var(--green);border-color:var(--green);}
+  .stamp.mid{color:var(--amber);border-color:var(--amber);}
+  .flag{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:2px 8px;border-radius:20px;font-weight:600;font-size:11px;
+  }
+  .flag.ok{background:var(--green-soft);color:var(--green);}
+  .flag.warn{background:var(--red-soft);color:var(--red);}
+  .tag{
+    display:inline-block;background:var(--red-soft);color:var(--red);
+    border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600;margin:4px 4px 4px 0;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--ink);
+  }
+  td{padding:9px 10px;border-bottom:1px solid #EFEDE5;vertical-align:top;}
+  details{margin:0 0 6px;}
+  summary{cursor:pointer;font-size:13px;}
+  code.mini{
+    display:block;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;
+    font-size:12px;background:#F0EEE6;padding:6px 8px;border-radius:6px;max-width:360px;margin-top:4px;
+  }
+  .score{font-weight:700;font-size:15px;}
+  .score.good{color:var(--green);}
+  .score.mid{color:var(--amber);}
+  .score.bad{color:var(--red);}
+  .empty{text-align:center;padding:40px 20px;color:var(--ink-soft);font-size:14px;}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ======================= НАЛАШТУВАННЯ ЗАВДАННЯ =======================
+// Змінюйте тільки цей блок перед кожним новим завданням.
+
+// Назва має бути унікальною для кожного завдання: за нею результати
+// розділяються в таблиці й рахується ліміт спроб на учня.
+const TASK_TITLE = "Практична: калькулятор дій (Python)";
+
+// Умова задачі, яку бачить учень.
+const TASK_INTRO = "Програма просить ввести два числа a і b та назву дії, а потім виконує її. Допиши рядки 6–11 (їх треба набрати вручну), щоб програма:";
+const TASK_RULES = [
+  "множила a на b, якщо введено *;",
+  "віднімала b від a, якщо введено -;",
+  "підносила a до степеня b, якщо введено **."
+];
+const TASK_OUTRO = "Максимум 11 балів. Спроб три, у залік іде найкращий результат.";
+
+// Рядки програми по порядку.
+//   text   — рядок показано учню (його не треба вводити);
+//   answer — рядок учень вводить сам. Масив = кілька правильних варіантів;
+//   indent — рівень відступу (1 = 4 пробіли), показаний візуально;
+//   kind   — 'if' або 'print' (потрібен для розрахунку балів);
+//   power  — рядок, що перевіряє знання піднесення до степеня.
+const CODE_LINES = [
+  { text: 'a=float(input("Введи переменную a"))' },
+  { text: "print('Переменная a равна', a)" },
+  { text: 'b=float(input("Введи переменную b"))' },
+  { text: "print('Переменная b равна', b)" },
+  { text: "what_to_do=input('Какое действие выполнить?')" },
+  { answer: "if what_to_do=='*':", kind: 'if' },
+  { answer: "print(a*b)", indent: 1, kind: 'print' },
+  { answer: "if what_to_do=='-':", kind: 'if' },
+  { answer: "print(a-b)", indent: 1, kind: 'print' },
+  { answer: "if what_to_do=='**':", kind: 'if', power: true },
+  { answer: ["print(a**b)", "print(pow(a,b))"], indent: 1, kind: 'print', power: true }
+];
+
+// ---- Шкала балів ----
+const MAX_SCORE = 11;
+// Скільки спроб має учень.
+const MAX_ATTEMPTS = 3;
+// Типи помилок: немає «:», «=» замість «==», не знає степінь.
+// Бал за кількістю типів помилок: 0 → 11, 1 → 9, 2 → 8, 3 → 7.
+const SCORE_BY_ERROR_TYPES = [11, 9, 8, 7];
+// Якщо в print/if є інші помилки (описки, зайве чи не те) — 6 балів.
+const SCORE_TYPOS = 6;
+// Якщо «невпопад» не менше стількох рядків із шести — 5 балів.
+const SCORE_NONSENSE = 5;
+const NONSENSE_LINES = 3;
+// Наскільки рядок має бути схожий на еталон, щоб вважатися описками (0–1).
+const SIMILARITY_MIN = 0.6;
+
+// Після спроби показувати номери невірних рядків і підсвічувати їх.
+const SHOW_WRONG_LINES = true;
+
+// Той самий backend URL, що й у інших файлах.
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwV-7uv0mb15o2c3wFyFlG6RHiPoYqLOgTXXHA2bg8620b4SwQh8kljiqajZYDwSgeD/exec';
+
+// Пароль для перегляду результатів викладачем.
+const TEACHER_PASSCODE = 'вчитель2026';
+
+// ===================== КІНЕЦЬ БЛОКУ НАЛАШТУВАНЬ =====================
+
+function slugify(str){
+  // Слова сортуються, тож «Іван Петренко» і «Петренко Іван» дають один ідентифікатор.
+  const words = str.trim().toLowerCase().replace(/ё/g,'е').split(/[^a-zа-яіїєґ0-9]+/i).filter(Boolean);
+  return words.sort().join('-') || 'student';
+}
+function esc(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function backendConfigured(){
+  return APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('ВСТАВТЕ') === -1;
+}
+function teacherModeRequested(){
+  return new URLSearchParams(location.search).has('admin');
+}
+
+// ---------------- Розбір рядків і розрахунок балів ----------------
+
+// Кількість пробілів не важлива: пробіли на краях і подвійні ігноруються,
+// пробіли навколо знаків (= * ( ) : ' тощо) теж. Пробіл між двома словами
+// обов'язковий («ifwhat_to_do» не пройде). Лапки '...' і "..." рівноцінні.
+function normalizeLine(str){
+  return (str || '')
+    .replace(/[’‘`´]/g, "'")
+    .replace(/[“”„]/g, '"')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([^\p{L}\p{N}_\s])\s*/gu, '$1')
+    .replace(/"/g, "'");
+}
+
+function similarity(a, b){
+  const m = a.length, n = b.length;
+  if(!m && !n) return 1;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[n] / Math.max(m, n);
+}
+
+// if what_to_do=='*':  ->  {op:'==', operand:'*', colon:true}
+function parseIf(n){
+  const m = n.match(/^if what_to_do(==|=)'([^']*)'(:?)$/);
+  return m ? {op: m[1], operand: m[2], colon: m[3] === ':'} : null;
+}
+
+// Результат розбору одного рядка:
+//   status: 'ok' | 'issue' (відомі помилки) | 'typo' (описки) | 'nonsense'
+//   tags:   'no_colon' | 'single_eq' | 'power'
+function analyzeLine(line, typedRaw){
+  const typed = normalizeLine(typedRaw);
+  const accepted = [].concat(line.answer).map(normalizeLine);
+  if(accepted.includes(typed)) return {status: 'ok', tags: []};
+
+  if(line.kind === 'if'){
+    const want = parseIf(accepted[0]);
+    const p = parseIf(typed);
+    if(p){
+      const tags = [];
+      if(p.op === '=') tags.push('single_eq');
+      if(!p.colon) tags.push('no_colon');
+      if(p.operand !== want.operand){
+        if(line.power) tags.push('power');
+        else return {status: 'typo', tags: []};
+      }
+      if(tags.length) return {status: 'issue', tags};
+    }
+  } else if(line.kind === 'print' && line.power){
+    // print(a^b), print(a*b) тощо: структура вірна, а знак степеня не той.
+    if(/^print\(a([^\p{L}\p{N}_\s]+)b\)$/u.test(typed)) return {status: 'issue', tags: ['power']};
+  }
+
+  const looksLike = similarity(typed, accepted[0]) >= SIMILARITY_MIN || typed.startsWith(line.kind);
+  return {status: looksLike ? 'typo' : 'nonsense', tags: []};
+}
+
+function scoreAttempt(values){
+  const per = GAP_LINES.map((g, k) => analyzeLine(g.line, values[k]));
+  const flags = {no_colon: false, single_eq: false, power: false};
+  let typo = 0, nonsense = 0;
+  per.forEach(r => {
+    if(r.status === 'typo') typo++;
+    if(r.status === 'nonsense') nonsense++;
+    r.tags.forEach(t => { flags[t] = true; });
+  });
+  const tags = Object.keys(flags).filter(t => flags[t]);
+
+  let score;
+  if(nonsense >= NONSENSE_LINES) score = SCORE_NONSENSE;
+  else if(typo + nonsense > 0) score = SCORE_TYPOS;
+  else score = SCORE_BY_ERROR_TYPES[tags.length];
+
+  if(typo) tags.push('typo');
+  if(nonsense) tags.push('nonsense');
+  const wrongLines = GAP_LINES.filter((g, k) => per[k].status !== 'ok').map(g => g.number);
+  return {score, tags, wrongLines, per};
+}
+
+const TAG_LABELS = {
+  no_colon: 'немає «:»',
+  single_eq: '«=» замість «==»',
+  power: 'степінь',
+  typo: 'помилки в print/if',
+  nonsense: 'невпопад'
+};
+
+// Кириличні літери (а, х, у, с, о, е...) виглядають як латинські, але для
+// Python це інші символи. Часта причина «усе правильно, а не приймає».
+const CYRILLIC = /[Ѐ-ӿ]/;
+const GAP_LINES = CODE_LINES.map((l, i) => ({line: l, number: i + 1}))
+                            .filter(x => x.line.answer !== undefined);
+
+// ---------------- Стан і локальне збереження ----------------
+
+// Оцінки спроб зберігаються на пристрої окремо для кожного імені (щоб на
+// спільному шкільному комп'ютері один учень не блокував іншого).
+// Остаточний ліміт спроб перевіряє сервер.
+function attemptsKey(id){ return 'scored-attempts:' + TASK_TITLE + ':' + id; }
+function loadAttempts(id){
+  try{
+    const arr = JSON.parse(localStorage.getItem(attemptsKey(id)) || '[]');
+    return Array.isArray(arr) ? arr.map(Number).filter(n => !isNaN(n)) : [];
+  }catch(e){ return []; }
+}
+function saveAttempts(id, arr){
+  try{ localStorage.setItem(attemptsKey(id), JSON.stringify(arr)); }catch(e){}
+}
+
+let state = {
+  studentName: '',
+  studentId: '',
+  attempts: [],        // бали за спроби цього учня
+  serverBest: null,    // якщо сервер повідомив, що спроби вичерпано
+  pasteAttempts: 0,
+  teacherUnlocked: false,
+  teacherRows: []
+};
+
+function bestScore(){
+  const local = state.attempts.length ? Math.max.apply(null, state.attempts) : 0;
+  return Math.max(local, state.serverBest || 0);
+}
+function isFinished(){
+  return state.serverBest !== null
+      || state.attempts.length >= MAX_ATTEMPTS
+      || bestScore() >= MAX_SCORE;
+}
+
+function el(html){
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+async function submitAttempt(record){
+  if(!backendConfigured()) return {ok:false, error:'not_configured'};
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(record)
+    });
+    return await res.json();
+  }catch(e){
+    console.error('submit error', e);
+    return {ok:false, error:'network'};
+  }
+}
+
+async function loadResults(){
+  if(!backendConfigured()) return [];
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + '?kind=attempts', {cache:'no-store'});
+    const rows = await res.json();
+    return rows.filter(r => r.task === TASK_TITLE);
+  }catch(e){
+    console.error('load error', e);
+    return [];
+  }
+}
+
+// ---------------- Відображення ----------------
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if(!backendConfigured()){
+    app.appendChild(el(`
+      <div class="card" style="border:1px solid var(--red);background:var(--red-soft);">
+        <b style="color:var(--red);">Бекенд не налаштовано.</b>
+        Відкрийте цей файл і замініть <code>APPS_SCRIPT_URL</code> на адресу
+        вашого опублікованого Google Apps Script Web App.
+      </div>
+    `));
+  }
+
+  app.appendChild(el(`
+    <header>
+      <h1>${esc(TASK_TITLE)}</h1>
+      <div class="sub">Максимум ${MAX_SCORE} балів. Спроб: ${MAX_ATTEMPTS}</div>
+    </header>
+  `));
+
+  const section = document.createElement('section');
+  app.appendChild(section);
+
+  if(teacherModeRequested()){
+    renderTeacher(section);
+  }else{
+    renderStudent(section);
+  }
+}
+
+function buildEditorHtml(){
+  return CODE_LINES.map((l, i) => {
+    const n = i + 1;
+    const indent = l.indent || 0;
+    const isGap = l.answer !== undefined;
+    const body = isGap
+      ? `<input type="text" class="gap" data-idx="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Рядок ${n}">`
+      : `<code class="shown">${esc(l.text)}</code>`;
+    return `<div class="row${isGap ? '' : ' given'}"><span class="ln">${n}</span><div class="cell" style="--n:${indent}">${body}</div></div>`;
+  }).join('');
+}
+
+function renderStudent(section){
+  if(!state.studentName){
+    section.appendChild(el(`
+      <div class="card">
+        <h2>Представся</h2>
+        <label for="name-input">Ім'я та прізвище</label>
+        <input type="text" id="name-input" placeholder="Наприклад: Іван Петренко" />
+        <div style="margin-top:14px;">
+          <button class="btn" id="start-btn">Почати</button>
+        </div>
+      </div>
+    `));
+    section.querySelector('#start-btn').addEventListener('click', ()=>{
+      const name = section.querySelector('#name-input').value.trim();
+      if(!name){
+        section.querySelector('#name-input').style.borderColor = 'var(--red)';
+        return;
+      }
+      state.studentName = name;
+      state.studentId = slugify(name);
+      state.attempts = loadAttempts(state.studentId);
+      render();
+    });
+    section.querySelector('#name-input').addEventListener('keydown', e=>{
+      if(e.key==='Enter') section.querySelector('#start-btn').click();
+    });
+    return;
+  }
+
+  if(isFinished()){
+    const best = bestScore();
+    const cls = best >= MAX_SCORE ? 'ok' : 'mid';
+    const list = state.attempts.length
+      ? '<p class="hint">Спроби: ' + state.attempts.map((s, i) => (i + 1) + ' — ' + s).join(' · ') + '</p>'
+      : '';
+    section.appendChild(el(`
+      <div class="card">
+        <h2>${esc(state.studentName)}</h2>
+        <div class="stamp ${cls}">Бал: ${best} з ${MAX_SCORE}</div>
+        ${list}
+        ${best < MAX_SCORE ? '<p class="hint">Спроби вичерпано. Якщо потрібна ще одна, звернись до вчителя.</p>' : ''}
+      </div>
+    `));
+    return;
+  }
+
+  const rules = TASK_RULES.map(r => `<li>${esc(r)}</li>`).join('');
+  const card = el(`
+    <div class="card">
+      <h2>${esc(state.studentName)}, твоє завдання</h2>
+      <div class="task-box">
+        <p>${esc(TASK_INTRO)}</p>
+        <ul>${rules}</ul>
+        <p>${esc(TASK_OUTRO)}</p>
+      </div>
+      <label>Програма (впиши рядки у зелені віконця вручну)</label>
+      <div class="editor">${buildEditorHtml()}</div>
+      <p class="hint">Відступи вже показано, на початку рядка пробіли ставити не треба. Кількість пробілів у рядку не перевіряється. Вставка з буфера обміну заблокована.</p>
+      <p class="hint" id="attempts-left"></p>
+      <p class="hint" id="paste-warning" style="color:var(--red);"></p>
+      <div style="margin-top:14px;">
+        <button class="btn" id="submit-btn">Здати спробу</button>
+      </div>
+      <div id="result-box"></div>
+      <p class="hint" id="submit-error" style="color:var(--red);"></p>
+    </div>
+  `);
+  section.appendChild(card);
+
+  const attemptsLabel = card.querySelector('#attempts-left');
+  function showAttempts(){
+    attemptsLabel.textContent =
+      'Спроб залишилось: ' + Math.max(0, MAX_ATTEMPTS - state.attempts.length) + ' з ' + MAX_ATTEMPTS;
+  }
+  showAttempts();
+
+  const inputs = Array.from(card.querySelectorAll('input.gap'));
+  inputs.forEach((inp, k) => {
+    inp.addEventListener('input', ()=> inp.classList.remove('bad'));
+    inp.addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        if(k < inputs.length - 1){ inputs[k + 1].focus(); }
+        else { card.querySelector('#submit-btn').click(); }
+      }
+    });
+    const block = (e)=>{
+      e.preventDefault();
+      state.pasteAttempts++;
+      card.querySelector('#paste-warning').textContent =
+        'Вставка заблокована: набирай код вручну.';
+    };
+    inp.addEventListener('paste', block);
+    inp.addEventListener('drop', block);
+  });
+
+  card.querySelector('#submit-btn').addEventListener('click', async ()=>{
+    const errorBox = card.querySelector('#submit-error');
+    const resultBox = card.querySelector('#result-box');
+    errorBox.textContent = '';
+    const values = inputs.map(i => i.value);
+
+    const emptyAt = values.findIndex(v => !v.trim());
+    if(emptyAt !== -1){
+      errorBox.textContent = 'Заповни всі рядки: порожній рядок ' + GAP_LINES[emptyAt].number + '.';
+      inputs[emptyAt].focus();
+      return;
+    }
+
+    // Кирилиця там, де має бути латиниця: це не вважається спробою.
+    const cyrAt = GAP_LINES.findIndex((g, k) =>
+      CYRILLIC.test(values[k]) && ![].concat(g.line.answer).some(a => CYRILLIC.test(a)));
+    if(cyrAt !== -1){
+      inputs.forEach(i => i.classList.remove('bad'));
+      inputs[cyrAt].classList.add('bad');
+      errorBox.textContent = 'У рядку ' + GAP_LINES[cyrAt].number +
+        ' є кириличні літери, схожі на латинські (наприклад, а замість a). ' +
+        'Перемкни розкладку клавіатури на англійську й набери рядок ще раз. Це не рахується як спроба.';
+      inputs[cyrAt].focus();
+      return;
+    }
+
+    const res = scoreAttempt(values);
+    const typedCode = GAP_LINES
+      .map((g, k) => '    '.repeat(g.line.indent || 0) + values[k].trim())
+      .join('\n');
+    const record = {
+      kind: 'attempt',
+      task: TASK_TITLE,
+      studentId: state.studentId,
+      studentName: state.studentName,
+      maxAttempts: MAX_ATTEMPTS,
+      maxScore: MAX_SCORE,
+      score: res.score,
+      errorTags: res.tags.join(','),
+      wrongLines: res.wrongLines.join(', '),
+      submittedCode: typedCode,
+      pasteAttempts: state.pasteAttempts,
+      submittedAt: Date.now()
+    };
+
+    const btn = card.querySelector('#submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Надсилання…';
+    const result = await submitAttempt(record);
+    btn.disabled = false;
+    btn.textContent = 'Здати спробу';
+
+    if(result.error === 'attempts_exhausted'){
+      // Сервер уже має всі спроби цього учня.
+      state.serverBest = result.bestScore || 0;
+      render();
+      return;
+    }
+    if(!result.ok){
+      errorBox.textContent = 'Помилка надсилання, спробуй ще раз.';
+      return;
+    }
+
+    state.attempts.push(res.score);
+    saveAttempts(state.studentId, state.attempts);
+
+    if(isFinished()){
+      render();
+      return;
+    }
+
+    // Є ще спроби: показуємо бал і (за налаштуванням) невірні рядки.
+    inputs.forEach((inp, k) => inp.classList.toggle('bad', SHOW_WRONG_LINES && res.per[k].status !== 'ok'));
+    const left = MAX_ATTEMPTS - state.attempts.length;
+    const wrongText = SHOW_WRONG_LINES && res.wrongLines.length
+      ? ' Невірні рядки: ' + res.wrongLines.join(', ') + '.'
+      : '';
+    resultBox.innerHTML = '';
+    resultBox.appendChild(el(`
+      <div class="result-box">
+        <b>Спроба ${state.attempts.length}: ${res.score} з ${MAX_SCORE} балів.</b>${esc(wrongText)}
+        Виправ і здай ще раз (залишилось ${left}).
+      </div>
+    `));
+    showAttempts();
+    if(SHOW_WRONG_LINES){
+      const firstBad = res.per.findIndex(r => r.status !== 'ok');
+      if(firstBad !== -1) inputs[firstBad].focus();
+    }
+  });
+}
+
+// ---------------- Режим викладача ----------------
+
+function recomputeScore(r){
+  const values = String(r.submittedCode || '').split('\n').map(s => s.trim());
+  if(values.length !== GAP_LINES.length) return null;
+  return scoreAttempt(values).score;
+}
+
+function scoreClass(s){
+  return s >= MAX_SCORE ? 'good' : (s >= 7 ? 'mid' : 'bad');
+}
+
+function renderTeacher(section){
+  if(!state.teacherUnlocked){
+    section.appendChild(el(`
+      <div class="card" style="max-width:380px;">
+        <h2>Вхід для викладача</h2>
+        <label for="passcode-input">Пароль</label>
+        <input type="text" id="passcode-input" placeholder="Введіть пароль" />
+        <div style="margin-top:14px;">
+          <button class="btn" id="unlock-btn">Увійти</button>
+        </div>
+        <p class="hint" id="passcode-error" style="color:var(--red);"></p>
+      </div>
+    `));
+    const input = section.querySelector('#passcode-input');
+    const tryUnlock = async ()=>{
+      if(input.value === TEACHER_PASSCODE){
+        state.teacherUnlocked = true;
+        state.teacherRows = await loadResults();
+        render();
+      }else{
+        section.querySelector('#passcode-error').textContent = 'Невірний пароль';
+        input.style.borderColor = 'var(--red)';
+      }
+    };
+    section.querySelector('#unlock-btn').addEventListener('click', tryUnlock);
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+    return;
+  }
+
+  section.appendChild(el(`
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Результати</h2>
+        <span style="flex:1;"></span>
+        <button class="btn secondary" id="refresh-btn">Оновити список</button>
+      </div>
+      <p class="hint" style="margin:0 0 12px;">Підсумок — найкращий бал із усіх спроб. Усі спроби видно в списку, а також у листі ScoredAttempts таблиці.</p>
+      <div id="teacher-table-holder"><div class="empty">Завантаження…</div></div>
+    </div>
+  `));
+  section.querySelector('#refresh-btn').addEventListener('click', async ()=>{
+    state.teacherRows = await loadResults();
+    renderTeacherTable(section);
+  });
+  renderTeacherTable(section);
+}
+
+function renderTeacherTable(section){
+  const holder = section.querySelector('#teacher-table-holder');
+  if(!holder) return;
+  if(state.teacherRows.length === 0){
+    holder.innerHTML = '';
+    holder.appendChild(el(`<div class="empty">Поки ніхто не здавав. Натисни «Оновити список».</div>`));
+    return;
+  }
+
+  // Групуємо спроби за учнем.
+  const byStudent = {};
+  state.teacherRows.forEach(r => {
+    (byStudent[r.studentId] = byStudent[r.studentId] || []).push(r);
+  });
+  const students = Object.values(byStudent).map(list => {
+    list.sort((a, b) => (a.attemptNo || 0) - (b.attemptNo || 0));
+    const best = Math.max.apply(null, list.map(r => Number(r.score) || 0));
+    const last = list[list.length - 1];
+    return {list, best, last, name: last.studentName};
+  }).sort((a, b) => (b.last.submittedAt || 0) - (a.last.submittedAt || 0));
+
+  const table = el(`
+    <table>
+      <thead>
+        <tr><th>Учень</th><th>Підсумок</th><th>Спроби</th><th>Вставка</th><th>Остання спроба</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  `);
+  const tbody = table.querySelector('tbody');
+  students.forEach(s => {
+    const attemptsHtml = s.list.map(r => {
+      const recomputed = recomputeScore(r);
+      const mismatch = recomputed !== null && recomputed !== Number(r.score);
+      const tags = String(r.errorTags || '').split(',').filter(Boolean)
+        .map(t => `<span class="tag">${esc(TAG_LABELS[t] || t)}</span>`).join('');
+      const wrong = r.wrongLines ? `<div class="hint" style="margin:2px 0;">Невірні рядки: ${esc(r.wrongLines)}</div>` : '';
+      return `<details><summary>№${esc(r.attemptNo)} · ${esc(r.score)}/${MAX_SCORE}${mismatch ? ' · ⚠ перерахунок за кодом: ' + esc(recomputed) : ''}</summary>${tags}${wrong}<code class="mini">${esc(r.submittedCode)}</code></details>`;
+    }).join('');
+    const paste = Math.max.apply(null, s.list.map(r => Number(r.pasteAttempts) || 0));
+    const time = s.last.submittedAt ? new Date(s.last.submittedAt).toLocaleString('uk-UA') : '—';
+    tbody.appendChild(el(`
+      <tr>
+        <td>${esc(s.name)}</td>
+        <td class="score ${scoreClass(s.best)}">${s.best}/${MAX_SCORE}</td>
+        <td>${attemptsHtml}</td>
+        <td>${paste > 0 ? '<span class="flag warn">' + esc(paste) + '</span>' : '<span class="flag ok">нема</span>'}</td>
+        <td>${time}</td>
+      </tr>
+    `));
+  });
+  holder.innerHTML = '';
+  holder.appendChild(table);
+}
+
+render();
+</script>
+</body>
+</html>
